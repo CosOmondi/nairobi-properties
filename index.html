@@ -1,0 +1,173 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .header { padding: 1.5rem 0 1rem; border-bottom: 0.5px solid var(--color-border-tertiary); margin-bottom: 1.5rem; }
+  .header h1 { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+  .header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.5rem; }
+  .filter-btn { padding: 6px 14px; font-size: 13px; border: 0.5px solid var(--color-border-secondary); border-radius: 20px; background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: all 0.15s; }
+  .filter-btn:hover { background: var(--color-background-secondary); color: var(--color-text-primary); }
+  .filter-btn.active { background: var(--color-text-primary); color: var(--color-background-primary); border-color: var(--color-text-primary); }
+  .search-row { display: flex; gap: 8px; margin-bottom: 1rem; }
+  .search-row input, .search-row select { flex: 1; padding: 8px 12px; font-size: 14px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; }
+  .stat-card .label { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 4px; }
+  .stat-card .value { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+  .listings { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+  .card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); overflow: hidden; transition: border-color 0.15s; }
+  .card:hover { border-color: var(--color-border-primary); }
+  .card-img { width: 100%; height: 160px; object-fit: cover; display: block; background: var(--color-background-secondary); position: relative; overflow: hidden; }
+  .card-img-placeholder { width: 100%; height: 160px; display: flex; align-items: center; justify-content: center; font-size: 40px; }
+  .card-body { padding: 14px; }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .card-title { font-size: 15px; font-weight: 500; color: var(--color-text-primary); line-height: 1.3; }
+  .badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; white-space: nowrap; margin-left: 6px; flex-shrink: 0; }
+  .badge-rent { background: #E1F5EE; color: #0F6E56; }
+  .badge-buy { background: #E6F1FB; color: #185FA5; }
+  .card-region { font-size: 12px; color: var(--color-text-secondary); margin-bottom: 10px; }
+  .card-details { display: flex; gap: 12px; font-size: 12px; color: var(--color-text-secondary); margin-bottom: 10px; flex-wrap: wrap; }
+  .card-detail { display: flex; align-items: center; gap: 3px; }
+  .card-price { font-size: 18px; font-weight: 500; color: var(--color-text-primary); }
+  .card-price-label { font-size: 12px; color: var(--color-text-secondary); font-weight: 400; }
+  .card-features { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .feature-tag { font-size: 11px; padding: 2px 8px; background: var(--color-background-secondary); border-radius: 4px; color: var(--color-text-secondary); }
+  .contact-btn { display: block; width: 100%; margin-top: 12px; padding: 8px; font-size: 13px; font-weight: 500; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: transparent; color: var(--color-text-primary); cursor: pointer; text-align: center; transition: background 0.15s; }
+  .contact-btn:hover { background: var(--color-background-secondary); }
+  .no-results { text-align: center; padding: 3rem 1rem; color: var(--color-text-secondary); font-size: 14px; }
+  .count-label { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 12px; }
+</style>
+
+<div class="header">
+  <h1>Nairobi property finder</h1>
+  <p>Rent or buy across Nairobi's top neighbourhoods</p>
+</div>
+
+<div class="search-row">
+  <input type="text" id="searchInput" placeholder="Search by area, type or keyword..." oninput="renderListings()">
+  <select id="sortSelect" onchange="renderListings()">
+    <option value="default">Sort: featured</option>
+    <option value="price-asc">Price: low to high</option>
+    <option value="price-desc">Price: high to low</option>
+    <option value="beds-desc">Most bedrooms</option>
+  </select>
+</div>
+
+<div class="controls" id="filterControls">
+  <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+  <button class="filter-btn" onclick="setFilter('rent', this)">For rent</button>
+  <button class="filter-btn" onclick="setFilter('buy', this)">For sale</button>
+  <button class="filter-btn" onclick="setFilter('apartment', this)">Apartments</button>
+  <button class="filter-btn" onclick="setFilter('maisonette', this)">Maisonettes</button>
+  <button class="filter-btn" onclick="setFilter('bungalow', this)">Bungalows</button>
+  <button class="filter-btn" onclick="setFilter('townhouse', this)">Townhouses</button>
+</div>
+
+<div class="stats-row" id="statsRow"></div>
+
+<div class="count-label" id="countLabel"></div>
+<div class="listings" id="listingsGrid"></div>
+
+<script>
+const properties = [
+  { id:1, title:"3-bed apartment", type:"apartment", listing:"rent", area:"Kilimani", region:"Nairobi West", price:85000, period:"month", beds:3, baths:2, sqft:1400, features:["Parking","Gym","Generator","Security"], icon:"🏢", description:"Modern apartment in a quiet cul-de-sac with fibre internet" },
+  { id:2, title:"4-bed maisonette", type:"maisonette", listing:"buy", area:"Karen", region:"Nairobi South", price:28500000, beds:4, baths:3, sqft:2800, features:["Garden","DSQ","Borehole","Gated estate"], icon:"🏡", description:"Spacious maisonette with mature garden on a lush 1/2 acre" },
+  { id:3, title:"2-bed apartment", type:"apartment", listing:"rent", area:"Westlands", region:"Nairobi West", price:65000, period:"month", beds:2, baths:2, sqft:1100, features:["Rooftop pool","Concierge","Fibre"], icon:"🏙️", description:"High-rise unit with city views, steps from Sarit Centre" },
+  { id:4, title:"5-bed townhouse", type:"townhouse", listing:"buy", area:"Runda", region:"Nairobi North", price:45000000, beds:5, baths:4, sqft:4200, features:["Private pool","DSQ","3-car garage","CCTV"], icon:"🏘️", description:"Prestigious gated estate near the UN, fully fitted kitchen" },
+  { id:5, title:"1-bed studio apartment", type:"apartment", listing:"rent", area:"South C", region:"Nairobi South", price:35000, period:"month", beds:1, baths:1, sqft:550, features:["Backup power","Water 24/7","Secure"], icon:"🏢", description:"Ideal for a young professional, close to SGR terminus" },
+  { id:6, title:"3-bed bungalow", type:"bungalow", listing:"buy", area:"Lavington", region:"Nairobi West", price:22000000, beds:3, baths:2, sqft:1800, features:["Garden","Garage","Borehole"], icon:"🏠", description:"Well-maintained bungalow in quiet leafy suburb with large compound" },
+  { id:7, title:"4-bed apartment", type:"apartment", listing:"rent", area:"Kileleshwa", region:"Nairobi West", price:130000, period:"month", beds:4, baths:3, sqft:2200, features:["Gym","Pool","Parking x2","DSTV"], icon:"🏢", description:"Luxury serviced apartment in a premium Kileleshwa block" },
+  { id:8, title:"3-bed townhouse", type:"townhouse", listing:"buy", area:"Langata", region:"Nairobi South", price:17500000, beds:3, baths:2, sqft:1900, features:["Gated","Children playground","Backup water"], icon:"🏘️", description:"Affordable family townhouse near Wilson Airport and Carnivore Rd" },
+  { id:9, title:"2-bed apartment", type:"apartment", listing:"rent", area:"Ngong Road", region:"Nairobi West", price:55000, period:"month", beds:2, baths:1, sqft:900, features:["Parking","Security","Water"], icon:"🏢", description:"Clean, modern unit opposite Nakumatt Junction — easy commute" },
+  { id:10, title:"5-bed villa", type:"maisonette", listing:"buy", area:"Muthaiga", region:"Nairobi North", price:85000000, beds:5, baths:5, sqft:5500, features:["Swimming pool","Tennis court","DSQ","Staff quarters"], icon:"🏰", description:"Prestigious villa in Nairobi's most exclusive diplomatic suburb" },
+  { id:11, title:"3-bed bungalow", type:"bungalow", listing:"rent", area:"Embakasi", region:"Nairobi East", price:40000, period:"month", beds:3, baths:2, sqft:1200, features:["Garden","Garage","Compound"], icon:"🏠", description:"Spacious bungalow ideal for a family, near JKIA and SGR" },
+  { id:12, title:"2-bed apartment", type:"apartment", listing:"buy", area:"Parklands", region:"Nairobi West", price:9800000, beds:2, baths:2, sqft:1050, features:["Parking","Lift","Generator","Security"], icon:"🏙️", description:"Ready to move in — title deed available, quiet block near Aga Khan Hospital" },
+  { id:13, title:"4-bed maisonette", type:"maisonette", listing:"rent", area:"Syokimau", region:"Nairobi East", price:75000, period:"month", beds:4, baths:3, sqft:2400, features:["Gated estate","Backup power","Playground","CCTV"], icon:"🏡", description:"Serene maisonette 5 mins from SGR Syokimau station" },
+  { id:14, title:"3-bed apartment", type:"apartment", listing:"buy", area:"Upperhill", region:"Nairobi Central", price:14500000, beds:3, baths:2, sqft:1500, features:["Rooftop","Gym","Concierge","City views"], icon:"🏢", description:"Investment-grade unit in Nairobi's CBD annex — high rental demand" },
+  { id:15, title:"4-bed townhouse", type:"townhouse", listing:"rent", area:"Ruaka", region:"Nairobi North", price:95000, period:"month", beds:4, baths:3, sqft:2100, features:["Private garden","BQ","Gated","Fibre"], icon:"🏘️", description:"Brand new townhouse off Limuru Road near Two Rivers Mall" },
+  { id:16, title:"1-bed apartment", type:"apartment", listing:"buy", area:"Eastleigh", region:"Nairobi East", price:5200000, beds:1, baths:1, sqft:600, features:["Lift","Parking","24hr security"], icon:"🏢", description:"Starter unit with good rental yield, title deed ready" },
+];
+
+let activeFilter = 'all';
+
+function setFilter(val, el) {
+  activeFilter = val;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  renderListings();
+}
+
+function formatPrice(p, listing, period) {
+  if (listing === 'rent') return 'KES ' + p.toLocaleString() + '<span class="card-price-label"> / ' + period + '</span>';
+  const m = p >= 1000000 ? (p/1000000).toFixed(1) + 'M' : (p/1000).toFixed(0) + 'K';
+  return 'KES ' + m;
+}
+
+function matchFilter(prop) {
+  if (activeFilter === 'all') return true;
+  if (activeFilter === 'rent') return prop.listing === 'rent';
+  if (activeFilter === 'buy') return prop.listing === 'buy';
+  return prop.type === activeFilter;
+}
+
+function renderListings() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  const sort = document.getElementById('sortSelect').value;
+
+  let filtered = properties.filter(p => {
+    if (!matchFilter(p)) return false;
+    if (q) {
+      const haystack = [p.title, p.type, p.area, p.region, p.description, ...p.features].join(' ').toLowerCase();
+      return haystack.includes(q);
+    }
+    return true;
+  });
+
+  if (sort === 'price-asc') filtered.sort((a,b) => a.price - b.price);
+  else if (sort === 'price-desc') filtered.sort((a,b) => b.price - a.price);
+  else if (sort === 'beds-desc') filtered.sort((a,b) => b.beds - a.beds);
+
+  const rentCount = filtered.filter(p => p.listing === 'rent').length;
+  const buyCount = filtered.filter(p => p.listing === 'buy').length;
+  const avgPrice = filtered.length ? Math.round(filtered.reduce((s,p) => s + p.price,0) / filtered.length) : 0;
+  const avgLabel = avgPrice >= 1000000 ? 'KES ' + (avgPrice/1000000).toFixed(1) + 'M' : 'KES ' + (avgPrice/1000).toFixed(0) + 'K';
+
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stat-card"><div class="label">For rent</div><div class="value">${rentCount}</div></div>
+    <div class="stat-card"><div class="label">For sale</div><div class="value">${buyCount}</div></div>
+    <div class="stat-card"><div class="label">Avg price</div><div class="value">${avgLabel}</div></div>
+  `;
+
+  document.getElementById('countLabel').textContent = filtered.length + ' propert' + (filtered.length === 1 ? 'y' : 'ies') + ' found';
+
+  if (!filtered.length) {
+    document.getElementById('listingsGrid').innerHTML = '<div class="no-results">No properties match your search. Try adjusting your filters.</div>';
+    return;
+  }
+
+  document.getElementById('listingsGrid').innerHTML = filtered.map(p => `
+    <div class="card">
+      <div class="card-img-placeholder" style="background: var(--color-background-secondary);">${p.icon}</div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">${p.title}</div>
+          <span class="badge ${p.listing === 'rent' ? 'badge-rent' : 'badge-buy'}">${p.listing === 'rent' ? 'Rent' : 'Buy'}</span>
+        </div>
+        <div class="card-region">${p.area} &middot; ${p.region}</div>
+        <div class="card-details">
+          <span class="card-detail">🛏 ${p.beds} bed${p.beds > 1 ? 's' : ''}</span>
+          <span class="card-detail">🚿 ${p.baths} bath${p.baths > 1 ? 's' : ''}</span>
+          <span class="card-detail">📐 ${p.sqft.toLocaleString()} sqft</span>
+        </div>
+        <div class="card-price">${formatPrice(p.price, p.listing, p.period)}</div>
+        <div style="font-size:12px;color:var(--color-text-secondary);margin-top:6px;line-height:1.5;">${p.description}</div>
+        <div class="card-features">${p.features.map(f => `<span class="feature-tag">${f}</span>`).join('')}</div>
+        <button class="contact-btn" onclick="sendPrompt('Tell me more about the ${p.beds}-bed ${p.type} in ${p.area} listed for ${p.listing === 'rent' ? 'KES ' + p.price.toLocaleString() + ' per month rent' : 'KES ' + p.price.toLocaleString() + ' for sale'}')">Enquire about this property ↗</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderListings();
+</script>
