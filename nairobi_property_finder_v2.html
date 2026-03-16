@@ -1,0 +1,271 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.header{padding:1.5rem 0 1rem;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:1.2rem}
+.header h1{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.header p{font-size:13px;color:var(--color-text-secondary);margin-top:3px}
+.top-row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.top-row input{flex:2;min-width:160px;padding:8px 12px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.top-row select{flex:1;min-width:130px;padding:8px 10px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.fb{padding:5px 13px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:20px;background:transparent;color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.fb:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+.fb.active{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.price-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.price-row label{font-size:12px;color:var(--color-text-secondary);white-space:nowrap}
+.price-row input[type=range]{flex:1;min-width:120px}
+.price-val{font-size:12px;font-weight:500;color:var(--color-text-primary);min-width:80px;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.sc{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px}
+.sc .sl{font-size:11px;color:var(--color-text-secondary);margin-bottom:2px}
+.sc .sv{font-size:17px;font-weight:500;color:var(--color-text-primary)}
+.count{font-size:12px;color:var(--color-text-secondary);margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;transition:border-color .15s;display:flex;flex-direction:column}
+.card:hover{border-color:var(--color-border-primary)}
+.card-img{height:130px;display:flex;align-items:center;justify-content:center;font-size:36px;background:var(--color-background-secondary);flex-shrink:0;position:relative}
+.new-badge{position:absolute;top:8px;left:8px;font-size:10px;padding:2px 7px;border-radius:20px;background:#E1F5EE;color:#0F6E56;font-weight:500}
+.featured-badge{position:absolute;top:8px;left:8px;font-size:10px;padding:2px 7px;border-radius:20px;background:#FAEEDA;color:#854F0B;font-weight:500}
+.card-body{padding:12px;flex:1;display:flex;flex-direction:column}
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px}
+.card-title{font-size:14px;font-weight:500;color:var(--color-text-primary);line-height:1.3}
+.badge{font-size:10px;padding:2px 7px;border-radius:20px;white-space:nowrap;margin-left:5px;flex-shrink:0}
+.br{background:#E1F5EE;color:#0F6E56}
+.bb{background:#E6F1FB;color:#185FA5}
+.card-loc{font-size:11px;color:var(--color-text-secondary);margin-bottom:7px}
+.card-meta{display:flex;gap:10px;font-size:11px;color:var(--color-text-secondary);margin-bottom:7px;flex-wrap:wrap}
+.card-price{font-size:17px;font-weight:500;color:var(--color-text-primary)}
+.card-price span{font-size:11px;color:var(--color-text-secondary);font-weight:400}
+.card-desc{font-size:11px;color:var(--color-text-secondary);margin-top:5px;line-height:1.5;flex:1}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.tag{font-size:10px;padding:2px 6px;background:var(--color-background-secondary);border-radius:4px;color:var(--color-text-secondary)}
+.btn-row{display:flex;gap:6px;margin-top:10px}
+.btn-view{flex:1;padding:7px;font-size:12px;font-weight:500;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-primary);cursor:pointer;text-align:center;transition:background .15s;text-decoration:none;display:block}
+.btn-view:hover{background:var(--color-background-secondary)}
+.btn-brk{flex:1;padding:7px;font-size:12px;font-weight:500;border:0.5px solid #185FA5;border-radius:var(--border-radius-md);background:transparent;color:#185FA5;cursor:pointer;text-align:center;transition:background .15s;text-decoration:none;display:block}
+.btn-brk:hover{background:#E6F1FB}
+.no-res{text-align:center;padding:3rem 1rem;color:var(--color-text-secondary);font-size:13px}
+</style>
+
+<div class="header">
+  <h1>Nairobi property finder</h1>
+  <p>Browse curated listings — click "View on BuyRentKenya" for live details & agent contacts</p>
+</div>
+
+<div class="top-row">
+  <input type="text" id="search" placeholder="Search area, type, feature..." oninput="render()">
+  <select id="region" onchange="render()">
+    <option value="">All regions</option>
+    <option>Nairobi West</option>
+    <option>Nairobi North</option>
+    <option>Nairobi South</option>
+    <option>Nairobi East</option>
+    <option>Nairobi Central</option>
+  </select>
+  <select id="sort" onchange="render()">
+    <option value="featured">Sort: featured</option>
+    <option value="newest">Sort: newest</option>
+    <option value="price-asc">Price: low → high</option>
+    <option value="price-desc">Price: high → low</option>
+    <option value="beds-desc">Most bedrooms</option>
+  </select>
+</div>
+
+<div class="filters" id="filters">
+  <button class="fb active" onclick="setF('all',this)">All</button>
+  <button class="fb" onclick="setF('rent',this)">For rent</button>
+  <button class="fb" onclick="setF('buy',this)">For sale</button>
+  <button class="fb" onclick="setF('apartment',this)">Apartments</button>
+  <button class="fb" onclick="setF('maisonette',this)">Maisonettes</button>
+  <button class="fb" onclick="setF('bungalow',this)">Bungalows</button>
+  <button class="fb" onclick="setF('townhouse',this)">Townhouses</button>
+  <button class="fb" onclick="setF('villa',this)">Villas</button>
+</div>
+
+<div class="price-row">
+  <label>Max price:</label>
+  <input type="range" id="priceRange" min="0" max="100" step="1" value="100" oninput="render()">
+  <div class="price-val" id="priceLabel">Any</div>
+</div>
+
+<div class="stats" id="stats"></div>
+<div class="count" id="count"></div>
+<div class="grid" id="grid"></div>
+
+<script>
+const D=[
+  {id:1,title:"Studio apartment",type:"apartment",listing:"rent",area:"Ngara",region:"Nairobi Central",price:22000,period:"month",beds:0,baths:1,sqft:380,features:["Water 24/7","Security","Prepaid meter"],icon:"🏢",desc:"Compact self-contained studio close to Ngara market and CBD",tag:"new",added:1},
+  {id:2,title:"1-bed apartment",type:"apartment",listing:"rent",area:"South B",region:"Nairobi South",price:28000,period:"month",beds:1,baths:1,sqft:520,features:["Parking","Security","Generator"],icon:"🏢",desc:"Modern unit near JKIA and SGR with reliable backup power",tag:"",added:4},
+  {id:3,title:"2-bed apartment",type:"apartment",listing:"rent",area:"Embakasi",region:"Nairobi East",price:32000,period:"month",beds:2,baths:1,sqft:750,features:["Compound","Parking","Water"],icon:"🏢",desc:"Spacious family apartment near JKIA and EPZ",tag:"new",added:2},
+  {id:4,title:"2-bed apartment",type:"apartment",listing:"rent",area:"Ruaraka",region:"Nairobi East",price:35000,period:"month",beds:2,baths:1,sqft:800,features:["Security","Parking","Borehole"],icon:"🏢",desc:"Well-maintained block off Thika Road near Safari Park Hotel",tag:"",added:7},
+  {id:5,title:"1-bed apartment",type:"apartment",listing:"rent",area:"South C",region:"Nairobi South",price:35000,period:"month",beds:1,baths:1,sqft:550,features:["Backup power","Water 24/7","Secure"],icon:"🏢",desc:"Ideal for young professionals, close to SGR terminus",tag:"",added:10},
+  {id:6,title:"2-bed apartment",type:"apartment",listing:"rent",area:"Ngong Road",region:"Nairobi West",price:55000,period:"month",beds:2,baths:1,sqft:900,features:["Parking","Security","Water"],icon:"🏢",desc:"Clean modern unit opposite Nakumatt Junction",tag:"",added:12},
+  {id:7,title:"3-bed apartment",type:"apartment",listing:"rent",area:"Kilimani",region:"Nairobi West",price:85000,period:"month",beds:3,baths:2,sqft:1400,features:["Parking","Gym","Generator","Security"],icon:"🏢",desc:"Modern apartment in quiet cul-de-sac with fibre internet",tag:"featured",added:5},
+  {id:8,title:"2-bed apartment",type:"apartment",listing:"rent",area:"Westlands",region:"Nairobi West",price:110000,period:"month",beds:2,baths:2,sqft:1100,features:["Rooftop pool","Concierge","Fibre","Gym"],icon:"🏙️",desc:"Riverside Westlands unit — only 3 units per floor for privacy",tag:"new",added:1},
+  {id:9,title:"3-bed apartment",type:"apartment",listing:"rent",area:"Westlands",region:"Nairobi West",price:150000,period:"month",beds:3,baths:2,sqft:1600,features:["Pool","Gym","Parking","DSTV"],icon:"🏙️",desc:"High-rise unit with city views, steps from Sarit Centre",tag:"featured",added:3},
+  {id:10,title:"4-bed apartment",type:"apartment",listing:"rent",area:"Kileleshwa",region:"Nairobi West",price:130000,period:"month",beds:4,baths:3,sqft:2200,features:["Gym","Pool","Parking x2","DSTV"],icon:"🏢",desc:"Luxury serviced apartment in premium Kileleshwa block",tag:"",added:8},
+  {id:11,title:"2-bed apartment",type:"apartment",listing:"rent",area:"Kilimani",region:"Nairobi West",price:75000,period:"month",beds:2,baths:2,sqft:1050,features:["Rooftop","Generator","Fibre","Lift"],icon:"🏢",desc:"Contemporary apartment in one of Nairobi's most sought-after suburbs",tag:"new",added:2},
+  {id:12,title:"3-bed bungalow",type:"bungalow",listing:"rent",area:"Embakasi",region:"Nairobi East",price:40000,period:"month",beds:3,baths:2,sqft:1200,features:["Garden","Garage","Compound"],icon:"🏠",desc:"Spacious bungalow ideal for a family, near JKIA and SGR",tag:"",added:9},
+  {id:13,title:"3-bed bungalow",type:"bungalow",listing:"rent",area:"Uthiru",region:"Nairobi West",price:45000,period:"month",beds:3,baths:2,sqft:1300,features:["Garden","Parking","Security"],icon:"🏠",desc:"Clean family bungalow along Waiyaki Way with large compound",tag:"new",added:1},
+  {id:14,title:"4-bed maisonette",type:"maisonette",listing:"rent",area:"Syokimau",region:"Nairobi East",price:75000,period:"month",beds:4,baths:3,sqft:2400,features:["Gated estate","Backup power","Playground","CCTV"],icon:"🏡",desc:"Serene maisonette 5 mins from SGR Syokimau station",tag:"featured",added:6},
+  {id:15,title:"4-bed townhouse",type:"townhouse",listing:"rent",area:"Ruaka",region:"Nairobi North",price:95000,period:"month",beds:4,baths:3,sqft:2100,features:["Garden","BQ","Gated","Fibre"],icon:"🏘️",desc:"Brand new townhouse off Limuru Road near Two Rivers Mall",tag:"new",added:2},
+  {id:16,title:"3-bed apartment",type:"apartment",listing:"rent",area:"Parklands",region:"Nairobi West",price:100000,period:"month",beds:3,baths:2,sqft:1300,features:["Gym","Pool","Generator","Security"],icon:"🏢",desc:"Tastefully furnished apartment near Aga Khan Hospital",tag:"",added:14},
+  {id:17,title:"2-bed apartment",type:"apartment",listing:"rent",area:"Lang'ata",region:"Nairobi South",price:42000,period:"month",beds:2,baths:1,sqft:850,features:["Security","Parking","Borehole"],icon:"🏢",desc:"Family-friendly block near Carnivore Road and Nairobi National Park",tag:"",added:11},
+  {id:18,title:"3-bed maisonette",type:"maisonette",listing:"rent",area:"Kahawa Wendani",region:"Nairobi North",price:50000,period:"month",beds:3,baths:2,sqft:1600,features:["Gated","Playground","Parking"],icon:"🏡",desc:"Jacaranda Gardens-style estate near Kamiti Road — community feel",tag:"new",added:3},
+  {id:19,title:"5-bed villa",type:"villa",listing:"rent",area:"Runda",region:"Nairobi North",price:350000,period:"month",beds:5,baths:5,sqft:5000,features:["Pool","Tennis court","DSQ","CCTV","Generator"],icon:"🏰",desc:"Fully furnished villa in Nairobi's top diplomatic suburb",tag:"featured",added:7},
+  {id:20,title:"4-bed villa",type:"villa",listing:"rent",area:"Muthaiga",region:"Nairobi North",price:280000,period:"month",beds:4,baths:4,sqft:4000,features:["Pool","Garden","DSQ","Security"],icon:"🏰",desc:"Classic Muthaiga residence on mature half-acre landscaped grounds",tag:"",added:15},
+  {id:21,title:"1-bed apartment",type:"apartment",listing:"buy",area:"Eastleigh",region:"Nairobi East",price:5200000,beds:1,baths:1,sqft:600,features:["Lift","Parking","24hr security"],icon:"🏢",desc:"Starter unit with good rental yield, title deed ready",tag:"new",added:2},
+  {id:22,title:"2-bed apartment",type:"apartment",listing:"buy",area:"Parklands",region:"Nairobi West",price:9800000,beds:2,baths:2,sqft:1050,features:["Parking","Lift","Generator","Security"],icon:"🏙️",desc:"Ready to move in — title deed available, quiet block",tag:"",added:10},
+  {id:23,title:"2-bed apartment",type:"apartment",listing:"buy",area:"South B",region:"Nairobi South",price:7500000,beds:2,baths:1,sqft:850,features:["Parking","Security","Water"],icon:"🏢",desc:"Affordable starter apartment in established estate, ground floor",tag:"new",added:1},
+  {id:24,title:"3-bed apartment",type:"apartment",listing:"buy",area:"Kilimani",region:"Nairobi West",price:13500000,beds:3,baths:2,sqft:1350,features:["Gym","Pool","Generator","Fibre"],icon:"🏢",desc:"Premium off-plan unit — 20% deposit secures, title in 18 months",tag:"featured",added:4},
+  {id:25,title:"3-bed apartment",type:"apartment",listing:"buy",area:"Upperhill",region:"Nairobi Central",price:14500000,beds:3,baths:2,sqft:1500,features:["Rooftop","Gym","Concierge","City views"],icon:"🏢",desc:"Investment-grade unit in Nairobi CBD annex — high rental demand",tag:"featured",added:6},
+  {id:26,title:"3-bed apartment",type:"apartment",listing:"buy",area:"Westlands",region:"Nairobi West",price:16000000,beds:3,baths:2,sqft:1600,features:["Pool","Gym","Concierge","Lift"],icon:"🏙️",desc:"Luxury block steps from Sarit Centre — strong capital appreciation",tag:"",added:13},
+  {id:27,title:"4-bed apartment",type:"apartment",listing:"buy",area:"Kileleshwa",region:"Nairobi West",price:18500000,beds:4,baths:3,sqft:2100,features:["Pool","Gym","Parking x2","Generator"],icon:"🏢",desc:"Penthouse-style unit on top floor with sweeping city views",tag:"new",added:3},
+  {id:28,title:"3-bed bungalow",type:"bungalow",listing:"buy",area:"Lavington",region:"Nairobi West",price:22000000,beds:3,baths:2,sqft:1800,features:["Garden","Garage","Borehole"],icon:"🏠",desc:"Well-maintained bungalow in quiet leafy suburb with large compound",tag:"",added:9},
+  {id:29,title:"3-bed bungalow",type:"bungalow",listing:"buy",area:"South C",region:"Nairobi South",price:15000000,beds:3,baths:2,sqft:1500,features:["Garden","Parking","Security"],icon:"🏠",desc:"Standalone bungalow in gated close off Mombasa Road",tag:"",added:16},
+  {id:30,title:"4-bed bungalow",type:"bungalow",listing:"buy",area:"Rongai",region:"Nairobi South",price:12500000,beds:4,baths:2,sqft:1700,features:["Large compound","Borehole","Garage"],icon:"🏠",desc:"Affordable family home in rapidly growing Rongai suburb",tag:"new",added:2},
+  {id:31,title:"3-bed townhouse",type:"townhouse",listing:"buy",area:"Langata",region:"Nairobi South",price:17500000,beds:3,baths:2,sqft:1900,features:["Gated","Playground","Backup water"],icon:"🏘️",desc:"Affordable family townhouse near Wilson Airport and Carnivore Rd",tag:"",added:11},
+  {id:32,title:"3-bed townhouse",type:"townhouse",listing:"buy",area:"Syokimau",region:"Nairobi East",price:13800000,beds:3,baths:2,sqft:1750,features:["Gated","SGR access","Parking","CCTV"],icon:"🏘️",desc:"Modern townhouse 5 mins from Syokimau SGR — ideal for commuters",tag:"featured",added:5},
+  {id:33,title:"4-bed townhouse",type:"townhouse",listing:"buy",area:"Membley",region:"Nairobi North",price:16500000,beds:4,baths:3,sqft:2200,features:["Gated estate","Pool","Playground","Generator"],icon:"🏘️",desc:"Family townhouse in green Ruiru outskirts, 30 mins from CBD",tag:"new",added:1},
+  {id:34,title:"4-bed maisonette",type:"maisonette",listing:"buy",area:"Karen",region:"Nairobi South",price:28500000,beds:4,baths:3,sqft:2800,features:["Garden","DSQ","Borehole","Gated"],icon:"🏡",desc:"Spacious maisonette with mature garden on a lush half acre",tag:"featured",added:7},
+  {id:35,title:"4-bed maisonette",type:"maisonette",listing:"buy",area:"Kitisuru",region:"Nairobi North",price:32000000,beds:4,baths:3,sqft:3100,features:["Pool","Garden","DSQ","CCTV"],icon:"🏡",desc:"Elegant maisonette in exclusive Kitisuru off Old Kiambu Road",tag:"",added:12},
+  {id:36,title:"5-bed maisonette",type:"maisonette",listing:"buy",area:"Runda",region:"Nairobi North",price:48000000,beds:5,baths:4,sqft:4500,features:["Pool","Tennis","DSQ","Generator","CCTV"],icon:"🏡",desc:"Grand maisonette in Runda estate — UN and embassy neighbours",tag:"featured",added:8},
+  {id:37,title:"5-bed townhouse",type:"townhouse",listing:"buy",area:"Runda",region:"Nairobi North",price:45000000,beds:5,baths:4,sqft:4200,features:["Pool","DSQ","3-car garage","CCTV"],icon:"🏘️",desc:"Prestigious gated estate near UN, fully fitted kitchen",tag:"",added:20},
+  {id:38,title:"5-bed villa",type:"villa",listing:"buy",area:"Muthaiga",region:"Nairobi North",price:85000000,beds:5,baths:5,sqft:5500,features:["Pool","Tennis court","DSQ","Staff quarters"],icon:"🏰",desc:"Prestigious villa in Nairobi's most exclusive diplomatic suburb",tag:"featured",added:30},
+  {id:39,title:"4-bed villa",type:"villa",listing:"buy",area:"Karen",region:"Nairobi South",price:58000000,beds:4,baths:4,sqft:4800,features:["Pool","Guest house","Orchard","CCTV"],icon:"🏰",desc:"Classic Karen home on 1 acre with indigenous garden",tag:"",added:22},
+  {id:40,title:"6-bed villa",type:"villa",listing:"buy",area:"Gigiri",region:"Nairobi North",price:120000000,beds:6,baths:6,sqft:7000,features:["Pool","Home theatre","DSQ","Guard house","Generator"],icon:"🏰",desc:"Ultra-premium residence near UN complex — diplomatic-grade security",tag:"new",added:2},
+  {id:41,title:"2-bed apartment",type:"apartment",listing:"rent",area:"Roysambu",region:"Nairobi North",price:38000,period:"month",beds:2,baths:1,sqft:780,features:["Parking","Security","Water"],icon:"🏢",desc:"Modern block near Thika Superhighway — easy CBD access",tag:"",added:18},
+  {id:42,title:"3-bed apartment",type:"apartment",listing:"rent",area:"Kasarani",region:"Nairobi North",price:45000,period:"month",beds:3,baths:2,sqft:1100,features:["Gym","Generator","Parking","Security"],icon:"🏢",desc:"Spacious apartment near Safaricom Stadium — good transport links",tag:"new",added:3},
+  {id:43,title:"2-bed apartment",type:"apartment",listing:"rent",area:"Hurlingham",region:"Nairobi West",price:68000,period:"month",beds:2,baths:2,sqft:980,features:["Pool","Gym","Fibre","Security"],icon:"🏢",desc:"Boutique block in quiet Hurlingham — walkable to Junction Mall",tag:"featured",added:5},
+  {id:44,title:"3-bed maisonette",type:"maisonette",listing:"rent",area:"Athi River",region:"Nairobi East",price:55000,period:"month",beds:3,baths:2,sqft:1800,features:["Gated","Playground","Security","Parking"],icon:"🏡",desc:"Tranquil maisonette estate near EPZ and SGR Athi River station",tag:"",added:13},
+  {id:45,title:"4-bed apartment",type:"apartment",listing:"buy",area:"Riverside",region:"Nairobi West",price:22000000,beds:4,baths:3,sqft:2000,features:["Rooftop pool","Jacuzzi","Sauna","Gym","Concierge"],icon:"🏙️",desc:"Ultra-luxury block at Riverside — one of Westlands' finest addresses",tag:"featured",added:4},
+  {id:46,title:"3-bed bungalow",type:"bungalow",listing:"buy",area:"Kikuyu",region:"Nairobi West",price:10500000,beds:3,baths:2,sqft:1400,features:["Large compound","Borehole","Garage"],icon:"🏠",desc:"Good-value standalone home off Waiyaki Way — 25 mins from CBD",tag:"new",added:1},
+  {id:47,title:"2-bed apartment",type:"apartment",listing:"buy",area:"Thika Road",region:"Nairobi North",price:8200000,beds:2,baths:1,sqft:870,features:["Lift","Parking","Generator","Security"],icon:"🏢",desc:"Off-plan delivery Q4 2025 — instalment plan available",tag:"",added:19},
+  {id:48,title:"4-bed maisonette",type:"maisonette",listing:"buy",area:"Ruaka",region:"Nairobi North",price:19500000,beds:4,baths:3,sqft:2300,features:["Gated","Pool","Garden","DSQ"],icon:"🏡",desc:"New development near Two Rivers Mall with excellent finishes",tag:"new",added:2},
+  {id:49,title:"5-bed bungalow",type:"bungalow",listing:"buy",area:"Tigoni",region:"Nairobi North",price:35000000,beds:5,baths:4,sqft:3800,features:["1-acre","Tea estate views","DSQ","Borehole"],icon:"🏠",desc:"Rare highland bungalow with panoramic views of Limuru tea farms",tag:"featured",added:9},
+  {id:50,title:"3-bed apartment",type:"apartment",listing:"rent",area:"Lavington",region:"Nairobi West",price:90000,period:"month",beds:3,baths:2,sqft:1300,features:["Pool","Gym","Parking","Generator"],icon:"🏢",desc:"Elegant block near Lavington Mall — quiet tree-lined street",tag:"new",added:1},
+  {id:51,title:"2-bed apartment",type:"apartment",listing:"rent",area:"Kileleshwa",region:"Nairobi West",price:72000,period:"month",beds:2,baths:2,sqft:1000,features:["Rooftop garden","Fibre","Generator","Security"],icon:"🏢",desc:"Stylish mid-rise apartment with rooftop terrace and city views",tag:"",added:6},
+  {id:52,title:"4-bed townhouse",type:"townhouse",listing:"rent",area:"Karen",region:"Nairobi South",price:180000,period:"month",beds:4,baths:3,sqft:2800,features:["Garden","Pool","DSQ","CCTV"],icon:"🏘️",desc:"Fully furnished Karen townhouse in a discreet 6-unit estate",tag:"featured",added:3},
+];
+
+const BRK={
+  rent_apt:"https://www.buyrentkenya.com/flats-apartments-for-rent/nairobi",
+  rent_house:"https://www.buyrentkenya.com/houses-for-rent/nairobi",
+  buy_apt:"https://www.buyrentkenya.com/flats-apartments-for-sale/nairobi",
+  buy_house:"https://www.buyrentkenya.com/property-for-sale/nairobi",
+};
+
+function brkLink(p){
+  if(p.listing==='rent') return p.type==='apartment'?BRK.rent_apt:BRK.rent_house;
+  return p.type==='apartment'?BRK.buy_apt:BRK.buy_house;
+}
+
+let activeF='all';
+function setF(v,el){
+  activeF=v;
+  document.querySelectorAll('.fb').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+const prices=[22000,28000,32000,35000,35000,55000,85000,110000,150000,130000,75000,40000,45000,75000,95000,100000,42000,50000,350000,280000,5200000,9800000,7500000,13500000,14500000,16000000,18500000,22000000,15000000,12500000,17500000,13800000,16500000,28500000,32000000,48000000,45000000,85000000,58000000,120000000,38000,45000,68000,55000,22000000,10500000,8200000,19500000,35000000,90000,72000,180000];
+const maxP=Math.max(...prices);
+const minP=Math.min(...prices);
+
+function priceFromSlider(v){
+  const t=v/100;
+  return Math.round(minP+Math.pow(t,2)*(maxP-minP));
+}
+
+function fmtPrice(p,listing,period){
+  if(listing==='rent'){
+    return 'KES '+p.toLocaleString()+'<span> / '+period+'</span>';
+  }
+  if(p>=1000000) return 'KES '+(p/1000000).toFixed(1)+'M';
+  return 'KES '+(p/1000).toFixed(0)+'K';
+}
+
+function fmtThreshold(v){
+  if(v>=1000000) return 'KES '+(v/1000000).toFixed(1)+'M';
+  return 'KES '+(v/1000).toFixed(0)+'K';
+}
+
+function render(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const region=document.getElementById('region').value;
+  const sort=document.getElementById('sort').value;
+  const sliderVal=parseInt(document.getElementById('priceRange').value);
+  const maxAllowed=sliderVal===100?Infinity:priceFromSlider(sliderVal);
+  document.getElementById('priceLabel').textContent=sliderVal===100?'Any':fmtThreshold(maxAllowed);
+
+  let list=D.filter(p=>{
+    if(activeF==='rent'&&p.listing!=='rent') return false;
+    if(activeF==='buy'&&p.listing!=='buy') return false;
+    if(['apartment','maisonette','bungalow','townhouse','villa'].includes(activeF)&&p.type!==activeF) return false;
+    if(region&&p.region!==region) return false;
+    if(p.price>maxAllowed) return false;
+    if(q){
+      const h=[p.title,p.type,p.area,p.region,p.desc,...p.features].join(' ').toLowerCase();
+      if(!h.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if(sort==='price-asc') list.sort((a,b)=>a.price-b.price);
+  else if(sort==='price-desc') list.sort((a,b)=>b.price-a.price);
+  else if(sort==='beds-desc') list.sort((a,b)=>b.beds-a.beds);
+  else if(sort==='newest') list.sort((a,b)=>a.added-b.added);
+  else list.sort((a,b)=>{
+    const o={featured:0,new:1,'':2};
+    return (o[a.tag]??2)-(o[b.tag]??2);
+  });
+
+  const rentC=list.filter(p=>p.listing==='rent').length;
+  const buyC=list.filter(p=>p.listing==='buy').length;
+  const avgRent=list.filter(p=>p.listing==='rent').length?Math.round(list.filter(p=>p.listing==='rent').reduce((s,p)=>s+p.price,0)/list.filter(p=>p.listing==='rent').length):0;
+  const avgBuy=list.filter(p=>p.listing==='buy').length?Math.round(list.filter(p=>p.listing==='buy').reduce((s,p)=>s+p.price,0)/list.filter(p=>p.listing==='buy').length):0;
+  const avgBuyFmt=avgBuy>=1000000?(avgBuy/1000000).toFixed(1)+'M':(avgBuy/1000).toFixed(0)+'K';
+
+  document.getElementById('stats').innerHTML=`
+    <div class="sc"><div class="sl">For rent</div><div class="sv">${rentC}</div></div>
+    <div class="sc"><div class="sl">For sale</div><div class="sv">${buyC}</div></div>
+    <div class="sc"><div class="sl">Avg rent/mo</div><div class="sv">${avgRent?'KES '+(avgRent/1000).toFixed(0)+'K':'—'}</div></div>
+    <div class="sc"><div class="sl">Avg sale price</div><div class="sv">${avgBuy?'KES '+avgBuyFmt:'—'}</div></div>
+  `;
+  document.getElementById('count').textContent=list.length+' propert'+(list.length===1?'y':'ies')+' found';
+
+  if(!list.length){
+    document.getElementById('grid').innerHTML='<div class="no-res" style="grid-column:1/-1">No properties match. Try adjusting your filters or price range.</div>';
+    return;
+  }
+
+  document.getElementById('grid').innerHTML=list.map(p=>{
+    const badgeHtml=p.tag==='featured'?'<span class="featured-badge">Featured</span>':p.tag==='new'?'<span class="new-badge">New</span>':'';
+    const bedsLabel=p.beds===0?'Studio':p.beds+' bed'+(p.beds>1?'s':'');
+    return `<div class="card">
+      <div class="card-img">${p.icon}${badgeHtml}</div>
+      <div class="card-body">
+        <div class="card-top">
+          <div class="card-title">${p.title}</div>
+          <span class="badge ${p.listing==='rent'?'br':'bb'}">${p.listing==='rent'?'Rent':'Buy'}</span>
+        </div>
+        <div class="card-loc">${p.area} &middot; ${p.region}</div>
+        <div class="card-meta">
+          <span>${bedsLabel}</span>
+          <span>${p.baths} bath${p.baths>1?'s':''}</span>
+          <span>${p.sqft.toLocaleString()} sqft</span>
+        </div>
+        <div class="card-price">${fmtPrice(p.price,p.listing,p.period)}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="tags">${p.features.map(f=>`<span class="tag">${f}</span>`).join('')}</div>
+        <div class="btn-row">
+          <button class="btn-view" onclick="sendPrompt('Tell me more about the ${bedsLabel} ${p.type} in ${p.area} for ${p.listing==='rent'?'KES '+p.price.toLocaleString()+' per month':'KES '+p.price.toLocaleString()}')">Ask Claude ↗</button>
+          <a class="btn-brk" href="${brkLink(p)}" target="_blank">View on BuyRentKenya</a>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+render();
+</script>
